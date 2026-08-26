@@ -1,46 +1,48 @@
-// 공통 타입. 공유 파일이므로 오케스트레이터만 수정한다 (CLAUDE.md 파일 소유권 규칙).
-// 역할 코드, 한글 명칭, 계정은 조가 제공한 URS (§6.1 역할 정의, §7.6 시드 계정) 를 따른다.
-// 아래는 URS 를 읽기 전의 자리표시 기본값이며, STEP 2 에서 URS 값으로 교체한다. 업무 엔티티 타입도 STEP 2 에서 추가한다.
-
-export const ROLES = ["ADMIN", "USER", "REVIEWER"] as const;
+export const ROLES = ["ADMIN", "TESTER", "APPROVER"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: "관리자",
-  USER: "작업자",
-  REVIEWER: "검토자",
+export const ROLE_LABELS: Record<Role, string> = { ADMIN: "관리자", TESTER: "사용자", APPROVER: "검토자" };
+export const RECEIPT_STATUSES = ["DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED"] as const;
+export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
+export const INVENTORY_STATUSES = ["UNOPENED", "OPENED", "EXHAUSTED", "EXPIRED", "DISPOSED"] as const;
+export type InventoryStatus = (typeof INVENTORY_STATUSES)[number];
+export const REQUEST_DECISIONS = ["PENDING", "APPROVED", "REJECTED"] as const;
+export type RequestDecision = (typeof REQUEST_DECISIONS)[number];
+
+export const STATUS_LABELS: Record<string, string> = {
+  DRAFT: "임시저장", PENDING: "승인대기", PENDING_APPROVAL: "승인대기", APPROVED: "승인완료",
+  REJECTED: "반려", UNOPENED: "미개봉", OPENED: "개봉", EXHAUSTED: "소진", EXPIRED: "만료",
+  DISPOSED: "폐기", VALID: "유효", INVALID: "무효", ACTIVE: "활성", INACTIVE: "비활성",
+  LOCKED: "잠금", UNLOCKED: "잠금 해제", TEMPORARY: "임시 비밀번호 변경 필요", CURRENT: "정상",
+  COMPLETED: "이수완료",
 };
 
-export type Session = { userId: string; role: Role };
+export type PasswordState = "TEMPORARY" | "CURRENT" | "EXPIRED";
+export type Session = {
+  sessionId: string; userId: string; name: string; role: Role;
+  passwordState: PasswordState; mustChangePassword: boolean;
+};
 
-// USERS 탭 (1행 헤더: id, user_id, name, password, role, status, created_at)
 export type UserRow = {
-  id: string;
-  user_id: string;
-  name: string;
-  password: string;
-  role: string;
-  status: string; // ACTIVE | INACTIVE
-  created_at: string; // ISO 저장, 표시는 lib/kst.ts
+  id: string; user_id: string; name: string; password: string; role: string; status: string;
+  lock_state: string; failed_login_count: string; password_state: string; must_change_password: string;
+  password_changed_at: string; password_expires_at: string; created_at: string; updated_at: string;
 };
-
-// 로그인 화면의 계정 선택 목록에 쓰는 공개 정보 (비밀번호 제외). initial 은 비밀번호가 아직 초기값(1234)인지 여부이며,
-// 초기값인 계정을 고르면 로그인 화면이 비밀번호를 자동으로 채운다 (QA 편의). 비밀번호를 바꾸면 자동 입력이 꺼진다.
 export type AccountOption = { user_id: string; name: string; role: string; initial: boolean };
-
-// AUDIT 탭 (1행 헤더: id, category, actor_id, actor_name, role, action,
-//           target, before_value, after_value, reason, timestamp_kst)
 export type AuditCategory = "SECURITY" | "DATA";
 export type AuditRow = {
-  id: string;
-  category: string;
-  actor_id: string;
-  actor_name: string;
-  role: string;
-  action: string;
-  target: string;
-  before_value: string;
-  after_value: string;
-  reason: string;
-  timestamp_kst: string;
+  id: string; category: string; actor_id: string; actor_name: string; role: string; action: string;
+  target: string; before_value: string; after_value: string; reason: string; timestamp_kst: string;
 };
+export type ItemRow = Record<string, string> & {
+  id: string; item_code: string; item_type: string; detail_category: string; item_name: string;
+  manufacturer_id: string; manufacturer_name: string; base_uom: string; active_status: string;
+};
+export type LotRow = Record<string, string> & {
+  id: string; management_no: string; item_id: string; item_type: string; item_name: string;
+  receipt_status: string; current_quantity: string; uom: string; inventory_status: string;
+  actual_usable_expiry_date: string; current_location_id: string; current_location_path: string;
+};
+export function isRole(value: unknown): value is Role {
+  return typeof value === "string" && (ROLES as readonly string[]).includes(value);
+}

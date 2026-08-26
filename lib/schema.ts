@@ -1,0 +1,21 @@
+export const TAB_HEADERS = {
+  USERS: ["id", "user_id", "name", "password", "role", "status", "lock_state", "failed_login_count", "password_state", "must_change_password", "password_changed_at", "password_expires_at", "created_at", "updated_at"],
+  PASSWORD_HISTORY: ["id", "user_id", "password", "changed_at"],
+  SESSIONS: ["id", "user_id", "role", "created_at", "last_activity_at", "invalidated_at", "invalidated_reason"],
+  TRAINING: ["id", "user_id", "role", "training_topic", "completed_at", "recorded_by_user_id", "status"],
+  ITEMS: ["id", "item_code", "item_type", "detail_category", "item_name", "base_uom", "storage_condition", "storage_condition_detail", "maximum_opened_quantity", "minimum_stock_quantity", "active_status", "created_by", "created_at", "updated_by", "updated_at", "base_quantity", "manufacturer_id", "manufacturer_name"],
+  MANUFACTURERS: ["id", "manufacturer_name", "active_status", "created_by", "created_at", "updated_by", "updated_at"],
+  LOCATIONS: ["id", "warehouse", "rack", "column", "level", "display_path", "active_status", "created_by", "created_at", "updated_by", "updated_at"],
+  MSDS: ["id", "item_id", "document_name", "reference_url", "registered_by", "registered_at", "active_status"],
+  LOTS: ["id", "request_id", "management_no", "item_id", "item_code", "item_type", "detail_category", "item_name", "manufacturer_id", "manufacturer_name", "lot_no", "receipt_date", "manufacturer_expiry_date", "receipt_quantity", "uom", "storage_condition", "storage_condition_detail", "post_open_use_period_days", "receipt_status", "approval_requested_by", "approval_requested_at", "created_by", "created_by_name", "created_at", "updated_by", "updated_at", "current_quantity", "inventory_status", "opened_at", "opened_by", "opened_by_name", "post_open_expiry_date", "actual_usable_expiry_date", "current_location_id", "current_location_path", "pending_adjustment_id", "pending_disposal_id", "rejection_reason", "receipt_ea", "base_quantity"],
+  APPROVALS: ["id", "request_id", "request_type", "target_id", "management_no", "cycle_no", "requested_by", "requested_by_name", "requested_at", "decision", "decision_reason", "decision_by", "decision_by_name", "decision_at", "signature_id"],
+  ESIGNATURES: ["id", "request_id", "target_type", "target_id", "management_no", "signer_user_id", "signer_name", "signed_at", "meaning", "password_verified_at"],
+  OPENINGS: ["id", "request_id", "management_no", "opened_at", "opened_by", "opened_by_name", "prior_status", "resulting_status", "post_open_expiry_date", "actual_usable_expiry_date"],
+  USAGE: ["id", "request_id", "management_no", "quantity", "uom", "use_description", "used_by", "used_by_name", "used_at", "pre_quantity", "post_quantity", "status", "invalid_reason", "invalidated_by", "invalidated_at"],
+  ADJUSTMENTS: ["id", "request_id", "management_no", "pre_quantity", "adjusted_quantity", "uom", "adjustment_reason", "status", "requested_by", "requested_by_name", "requested_at", "rejection_reason", "decided_by", "decided_by_name", "decided_at", "signature_id", "post_quantity"],
+  DISPOSALS: ["id", "request_id", "management_no", "pre_quantity", "disposal_reason", "pre_inventory_status", "status", "requested_by", "requested_by_name", "requested_at", "rejection_reason", "decided_by", "decided_by_name", "decided_at", "signature_id"],
+  LOCATION_MOVES: ["id", "request_id", "management_no", "from_location_id", "from_location_path", "to_location_id", "to_location_path", "move_reason", "moved_by", "moved_by_name", "moved_at"],
+  IDEMPOTENCY: ["id", "key", "actor_id", "action", "request_hash", "target_id", "status", "response_json", "created_at", "completed_at"],
+  AUDIT: ["id", "category", "actor_id", "actor_name", "role", "action", "target", "before_value", "after_value", "reason", "timestamp_kst"],
+} as const;
+export type TabName = keyof typeof TAB_HEADERS;

@@ -28,8 +28,8 @@ export function PageTitle({
   return (
     <div className="mb-6 flex items-start justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold text-primary-dark">{title}</h1>
-        {description ? <p className="mt-1.5 text-sm text-ink-muted">{description}</p> : null}
+        <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.5px] text-ink">{title}</h1>
+        {description ? <p className="mt-2 text-[15px] text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 gap-2">{actions}</div> : null}
     </div>
@@ -47,42 +47,49 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`mb-6 rounded-card border border-line bg-white p-6 shadow-card ${className}`}>
-      {title ? <h2 className="mb-4 text-[15px] font-bold text-primary-dark">{title}</h2> : null}
+    <section className={`mb-6 rounded-lg border border-hairline bg-white p-6 ${className}`}>
+      {title ? <h2 className="mb-4 text-[18px] font-semibold text-ink">{title}</h2> : null}
       {children}
     </section>
   );
 }
 
-/** 대시보드 집계 타일: 라벨(회색 12.5px) + 값(네이비 26px). tone 으로 값 색을 바꾼다 */
+export function FeatureCard({ title, children, tone = "mint", className = "" }: { title?: string; children: ReactNode; tone?: "pink" | "teal" | "lavender" | "peach" | "ochre" | "mint"; className?: string }) {
+  const tones = { pink: "bg-brand-pink text-ink", teal: "bg-brand-teal text-on-primary", lavender: "bg-brand-lavender text-ink", peach: "bg-brand-peach text-ink", ochre: "bg-brand-ochre text-ink", mint: "bg-brand-mint text-ink" } as const;
+  return <section className={`rounded-xl p-8 ${tones[tone]} ${className}`}>{title ? <h2 className="mb-3 text-[18px] font-semibold">{title}</h2> : null}{children}</section>;
+}
+
+/** 대시보드 집계 타일: 라벨(19px) + 값(32px), 우상단 라인 아이콘. tone 으로 카드 색을 바꾼다 */
 export function Kpi({
   label,
   value,
-  tone = "navy",
+  icon,
+  tone = "mint",
 }: {
   label: string;
   value: ReactNode;
-  tone?: "navy" | "primary" | "success" | "warning" | "danger";
+  icon?: ReactNode;
+  tone?: "navy" | "primary" | "success" | "warning" | "danger" | "pink" | "teal" | "lavender" | "peach" | "ochre" | "mint";
 }) {
   const color = {
-    navy: "text-primary-dark",
-    primary: "text-primary",
-    success: "text-success",
-    warning: "text-warning",
-    danger: "text-danger",
+    navy: "bg-surface-dark text-on-primary", primary: "bg-surface-card text-ink", success: "bg-brand-mint text-ink",
+    warning: "bg-brand-ochre text-ink", danger: "bg-brand-peach text-ink", pink: "bg-brand-pink text-ink",
+    teal: "bg-brand-teal text-on-primary", lavender: "bg-brand-lavender text-ink", peach: "bg-brand-peach text-ink",
+    ochre: "bg-brand-ochre text-ink", mint: "bg-brand-mint text-ink",
   }[tone];
   return (
-    <div className="rounded-xl border border-line bg-muted p-4 text-center">
-      <div className="text-[12.5px] font-semibold text-ink-muted">{label}</div>
-      <div className={`mt-1.5 text-[26px] font-extrabold leading-tight ${color}`}>{value}</div>
+    <div className={`relative min-h-36 min-w-0 overflow-hidden rounded-xl p-6 transition duration-200 ease-out group-hover:-translate-y-1 group-hover:shadow-modal group-focus-visible:-translate-y-1 group-focus-visible:shadow-modal ${color}`}>
+      {icon ? <div className="pointer-events-none absolute bottom-4 right-5 flex h-20 w-20 items-center justify-center text-white opacity-80 transition-transform duration-200 group-hover:-translate-y-1 group-hover:rotate-3 group-focus-visible:-translate-y-1">{icon}</div> : null}
+      <div className="pr-16 text-[19px] font-semibold leading-7 opacity-90">{label}</div>
+      <div className="mt-2 text-[32px] font-medium leading-none tracking-[-0.5px]">{value}</div>
     </div>
   );
 }
 
 const BUTTON_STYLES = {
-  primary: "bg-primary text-white hover:bg-[#005bb2]",
-  secondary: "border border-line bg-white text-ink hover:bg-muted",
-  danger: "bg-danger text-white hover:bg-[#d32f2f]",
+  primary: "bg-primary text-on-primary hover:bg-primary-active",
+  secondary: "border border-hairline bg-canvas text-ink hover:bg-surface-soft",
+  danger: "bg-danger text-white hover:opacity-90",
 } as const;
 
 /** 알약형 버튼. primary(주 동작), secondary(취소, 보조), danger(반려, 무효 처리) */
@@ -95,11 +102,11 @@ export function Button({
   variant?: keyof typeof BUTTON_STYLES;
   size?: "sm" | "md";
 }) {
-  const pad = size === "sm" ? "px-3 py-1 text-xs" : "px-5 py-2 text-sm";
+  const pad = size === "sm" ? "min-h-9 px-3 text-xs" : "min-h-11 px-5 text-sm";
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-pill font-semibold transition-colors active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${pad} ${BUTTON_STYLES[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-primary-disabled disabled:text-muted ${pad} ${BUTTON_STYLES[variant]} ${className}`}
     />
   );
 }
@@ -134,8 +141,8 @@ export function Field({
 }
 
 const INPUT_CLASS =
-  "w-full rounded-input border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition " +
-  "focus:border-primary focus:ring-[3px] focus:ring-primary/15 disabled:bg-muted read-only:bg-muted";
+  "min-h-11 w-full rounded-md border border-hairline bg-canvas px-4 py-2.5 text-[15px] text-ink outline-none transition " +
+  "focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:bg-surface-card read-only:bg-surface-card";
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${INPUT_CLASS} ${props.className ?? ""}`} />;
@@ -177,18 +184,20 @@ export function Table({
   children,
   empty,
   density = "normal",
+  filterRow,
 }: {
   headers?: string[];
   columns?: TableColumn[];
   children?: ReactNode;
   empty?: string;
   density?: "normal" | "compact";
+  filterRow?: ReactNode;
 }) {
   const isEmpty = !children || (Array.isArray(children) && children.length === 0);
   const cols: TableColumn[] | undefined = columns ?? headers?.map((h) => ({ label: h }));
   const colSpan = columns?.length ?? headers?.length ?? 1;
   // 안전망: 항상 overflow 상자 + table-fixed. 열 폭이 어긋나도 표는 카드 폭을 넘지 못하고 카드 안 스크롤로 갇힌다.
-  const wrapClass = "overflow-x-auto rounded-lg border border-line bg-white print:rounded-none print:border-0";
+  const wrapClass = "overflow-x-auto rounded-lg border border-hairline bg-canvas print:rounded-none print:border-0";
   const tableClass = "w-full table-fixed text-left text-[13.5px]";
   const headCellClass = density === "compact" ? "px-3 py-2.5 font-bold" : "px-4 py-3 font-bold";
   const bodyCellClass =
@@ -206,7 +215,7 @@ export function Table({
           </colgroup>
         ) : null}
         {cols ? (
-          <thead className="border-b border-line bg-muted text-primary-dark">
+          <thead className="border-b border-hairline bg-surface-soft text-ink">
             <tr>
               {cols.map((c, i) => (
                 <th
@@ -219,9 +228,10 @@ export function Table({
                 </th>
               ))}
             </tr>
+            {filterRow}
           </thead>
         ) : null}
-        <tbody className={`divide-y divide-line [&>tr:hover]:bg-primary-soft ${bodyCellClass}`}>
+        <tbody className={`divide-y divide-hairline-soft [&>tr:hover]:bg-surface-soft ${bodyCellClass}`}>
           {isEmpty ? (
             <tr>
               <td colSpan={colSpan} className="text-center text-ink-muted">
@@ -381,6 +391,8 @@ export function DocTable({
 // 상태 코드 → 배지 색. 의미가 같은 상태는 같은 색을 쓴다 (design.md 4절 배지 전용 색).
 const BADGE_COLORS: Record<string, string> = {
   DRAFT: "bg-[#FEF08A] text-[#854D0E]",
+  PENDING: "bg-[#FEF3C7] text-[#92400E]",
+  PENDING_APPROVAL: "bg-[#DBEAFE] text-[#1E40AF]",
   IN_USE: "bg-[#FEF08A] text-[#854D0E]",
   SUBMITTED: "bg-[#BFDBFE] text-[#1E40AF]",
   REQUESTED: "bg-[#BFDBFE] text-[#1E40AF]",
@@ -388,6 +400,9 @@ const BADGE_COLORS: Record<string, string> = {
   APPROVED: "bg-[#A7F3D0] text-[#065F46]",
   REVIEWED: "bg-[#A7F3D0] text-[#065F46]",
   ACTIVE: "bg-[#A7F3D0] text-[#065F46]",
+  CURRENT: "bg-[#A7F3D0] text-[#065F46]",
+  UNOPENED: "bg-[#FEF3C7] text-[#92400E]",
+  OPENED: "bg-[#DBEAFE] text-[#1E40AF]",
   AVAILABLE: "bg-[#A7F3D0] text-[#065F46]",
   PASS: "bg-[#A7F3D0] text-[#065F46]",
   PRINTED: "bg-[#DDD6FE] text-[#5B21B6]",
@@ -398,7 +413,12 @@ const BADGE_COLORS: Record<string, string> = {
   SUSPENDED: "bg-[#FED7AA] text-[#9A3412]",
   CHANGE_REQUESTED: "bg-[#FED7AA] text-[#9A3412]",
   INACTIVE: "bg-gray-200 text-gray-600",
+  EXHAUSTED: "bg-gray-200 text-gray-600",
+  EXPIRED: "bg-[#FCA5A5] text-[#991B1B]",
   DISPOSED: "bg-gray-200 text-gray-600",
+  INVALID: "bg-[#FCA5A5] text-[#991B1B]",
+  TEMPORARY: "bg-[#FED7AA] text-[#9A3412]",
+  LOCKED: "bg-[#FCA5A5] text-[#991B1B]",
 };
 
 /** 상태 배지(알약형, 11px 굵게). 미등록 상태는 회색. label 로 한글 표기를 넘긴다 (색만으로 상태를 구분하지 않는다) */
@@ -414,9 +434,9 @@ export function StatusBadge({ value, label }: { value: string; label?: string })
 /** 안내 상자(연파랑): 규정 고지, 작성 안내, 차단 규칙 설명 */
 export function NoticeBox({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <div className="mb-6 flex gap-3 rounded-xl border border-[#b3d7ff] bg-primary-soft px-5 py-4 text-[13px] leading-relaxed text-[#1a4975]">
+    <div className="mb-6 flex gap-3 rounded-lg border border-hairline bg-surface-soft px-5 py-4 text-[13px] leading-relaxed text-body">
       <div>
-        {title ? <div className="mb-1 text-[14.5px] font-bold text-primary-dark">{title}</div> : null}
+        {title ? <div className="mb-1 text-[15px] font-semibold text-ink">{title}</div> : null}
         <div>{children}</div>
       </div>
     </div>
@@ -449,14 +469,14 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-primary-dark/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
-        className={`w-full ${MODAL_SIZES[size]} rounded-card border border-line bg-white p-7 shadow-modal`}
+        className={`w-full ${MODAL_SIZES[size]} rounded-lg border border-hairline bg-canvas p-7 shadow-modal`}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="mb-4 text-[17px] font-bold text-primary-dark">{title}</h2>
+        <h2 className="mb-4 text-[18px] font-semibold text-ink">{title}</h2>
         <div className="text-sm text-ink">{children}</div>
         {footer ? <div className="mt-6 flex justify-end gap-3">{footer}</div> : null}
       </div>

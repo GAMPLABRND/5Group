@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "role": "builder-d4",
+  "status": "complete",
+  "assignment": "Implement the PLAN.md D4 ownership scope for URS-F-073 through URS-F-088, URS-F-113, URS-F-118, URS-F-141 through URS-F-149, and the SPEC_C Section 7.2 through 7.8 supplemental controls.",
+  "files_created": [
+    "app/alarms/AlarmsClient.tsx",
+    "app/alarms/model.ts",
+    "app/alarms/page.tsx",
+    "app/api/alarms/data.ts",
+    "app/api/alarms/route.ts",
+    "app/api/audit/export/route.ts",
+    "app/api/audit/print/route.ts",
+    "app/api/audit/query.ts",
+    "app/api/audit/route.ts",
+    "app/api/dashboard/data.ts",
+    "app/api/dashboard/route.ts",
+    "app/api/export/[kind]/route.ts",
+    "app/api/export/csv.ts",
+    "app/audit/AuditExplorer.tsx",
+    "app/audit/page.tsx",
+    "app/audit/report/page.tsx",
+    "app/users-info/page.tsx",
+    "harness/runs/builder-d4.json"
+  ],
+  "files_modified": [
+    "README.md",
+    "app/api/seed/route.ts",
+    "app/page.tsx"
+  ],
+  "clauses_covered": [
+    "URS-F-073",
+    "URS-F-074",
+    "URS-F-075",
+    "URS-F-076",
+    "URS-F-077",
+    "URS-F-078",
+    "URS-F-079",
+    "URS-F-080",
+    "URS-F-081",
+    "URS-F-082",
+    "URS-F-083",
+    "URS-F-084",
+    "URS-F-085",
+    "URS-F-086",
+    "URS-F-087",
+    "URS-F-088",
+    "URS-F-113",
+    "URS-F-118",
+    "URS-F-141",
+    "URS-F-142",
+    "URS-F-143",
+    "URS-F-144",
+    "URS-F-145",
+    "URS-F-146",
+    "URS-F-147",
+    "URS-F-148",
+    "URS-F-149",
+    "URS-D-001",
+    "URS-D-002",
+    "URS-D-003",
+    "URS-D-004",
+    "URS-D-005",
+    "URS-T-001",
+    "URS-T-002",
+    "URS-T-003",
+    "URS-T-004",
+    "URS-I-001",
+    "URS-I-002",
+    "URS-I-003",
+    "URS-N-001",
+    "URS-N-002",
+    "URS-N-003",
+    "URS-E-001",
+    "URS-C-001",
+    "URS-C-002",
+    "URS-L-001",
+    "URS-L-002",
+    "URS-L-003"
+  ],
+  "clauses_unresolved": [],
+  "shared_change_requests": [],
+  "checks_run": [
+    {
+      "command": "npm.cmd run lint -- --no-warn-ignored app/page.tsx app/alarms app/audit app/users-info app/api/audit app/api/alarms app/api/dashboard app/api/export app/api/seed",
+      "result": "pass"
+    },
+    {
+      "command": "npx.cmd tsc --noEmit",
+      "result": "pass"
+    },
+    {
+      "command": "npm.cmd run check:sheets",
+      "result": "pass"
+    },
+    {
+      "command": "npm.cmd run build",
+      "result": "pass"
+    },
+    {
+      "command": "Static scan for browser storage, polling, AUDIT updates, and missing dynamic route/page exports in D4 paths",
+      "result": "pass"
+    }
+  ],
+  "blocker": null
+}

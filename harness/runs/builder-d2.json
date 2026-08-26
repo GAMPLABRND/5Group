@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "role": "builder-d2",
+  "status": "complete",
+  "assignment": "PLAN.md D2 ownership with URS-F-016 through URS-F-033, URS-F-048 through URS-F-072, URS-F-104 through URS-F-109, URS-F-135 through URS-F-140, and URS-F-150 through URS-F-163",
+  "files_created": [
+    "app/api/inventory-actions/route.ts",
+    "app/api/lots/[management_no]/adjustments/route.ts",
+    "app/api/lots/[management_no]/disposals/route.ts",
+    "app/api/lots/[management_no]/location-moves/route.ts",
+    "app/api/lots/[management_no]/open/route.ts",
+    "app/api/lots/[management_no]/route.ts",
+    "app/api/lots/[management_no]/uses/route.ts",
+    "app/api/lots/_shared.ts",
+    "app/api/lots/route.ts",
+    "app/api/receipts/[management_no]/route.ts",
+    "app/api/receipts/[management_no]/submit/route.ts",
+    "app/api/receipts/route.ts",
+    "app/api/uses/[use_id]/invalidate/route.ts",
+    "app/api/uses/route.ts",
+    "app/api/warehouse/route.ts",
+    "app/api/warehouse/search/route.ts",
+    "app/inventory/[management_no]/LotDetailClient.tsx",
+    "app/inventory/[management_no]/page.tsx",
+    "app/inventory/InventoryClient.tsx",
+    "app/inventory/page.tsx",
+    "app/inventory-actions/InventoryActionsClient.tsx",
+    "app/inventory-actions/page.tsx",
+    "app/receipts/ReceiptsClient.tsx",
+    "app/receipts/page.tsx",
+    "app/usage/UsageClient.tsx",
+    "app/usage/page.tsx",
+    "app/warehouse/WarehouseClient.tsx",
+    "app/warehouse/page.tsx"
+  ],
+  "files_modified": [],
+  "clauses_covered": [
+    "URS-F-016", "URS-F-017", "URS-F-018", "URS-F-019", "URS-F-020", "URS-F-021", "URS-F-022", "URS-F-023", "URS-F-024", "URS-F-025", "URS-F-026", "URS-F-027", "URS-F-028", "URS-F-029", "URS-F-030", "URS-F-031", "URS-F-032", "URS-F-033",
+    "URS-F-048", "URS-F-049", "URS-F-050", "URS-F-051", "URS-F-052", "URS-F-053", "URS-F-054", "URS-F-055", "URS-F-056", "URS-F-057", "URS-F-058", "URS-F-059", "URS-F-060", "URS-F-061", "URS-F-062", "URS-F-063", "URS-F-064", "URS-F-065", "URS-F-066", "URS-F-067", "URS-F-068", "URS-F-069", "URS-F-070", "URS-F-071", "URS-F-072",
+    "URS-F-104", "URS-F-105", "URS-F-106", "URS-F-107", "URS-F-108", "URS-F-109",
+    "URS-F-135", "URS-F-136", "URS-F-137", "URS-F-138", "URS-F-139", "URS-F-140",
+    "URS-F-150", "URS-F-151", "URS-F-152", "URS-F-153", "URS-F-154", "URS-F-155", "URS-F-156", "URS-F-157", "URS-F-158", "URS-F-159", "URS-F-160", "URS-F-161", "URS-F-162", "URS-F-163"
+  ],
+  "clauses_unresolved": [],
+  "shared_change_requests": [],
+  "checks_run": [
+    {
+      "command": "npm.cmd run lint -- app/receipts app/inventory app/usage app/inventory-actions app/warehouse app/api/receipts app/api/lots app/api/uses app/api/inventory-actions app/api/warehouse",
+      "result": "pass"
+    },
+    {
+      "command": "npx.cmd tsc --noEmit with output filtered to D2-owned paths",
+      "result": "pass: no D2-owned TypeScript errors"
+    },
+    {
+      "command": "required dynamic export audit for every D2 route handler and data page",
+      "result": "pass"
+    },
+    {
+      "command": "git diff --check -- D2-owned paths",
+      "result": "pass"
+    },
+    {
+      "command": "npx.cmd tsc --noEmit",
+      "result": "external failure only: concurrent D4 alarm/export typing and D4/audit Modal call sites; no D2-owned diagnostics"
+    }
+  ],
+  "blocker": null
+}

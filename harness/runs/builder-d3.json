@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "role": "builder-d3",
+  "status": "complete",
+  "assignment": "Implement PLAN.md D3 ownership for URS-F-034 through URS-F-047, URS-F-089 through URS-F-103, URS-F-110 through URS-F-112, and URS-F-114 through URS-F-117, plus D3 UI reachability for the D4-owned URS-F-113 and URS-F-118 export APIs.",
+  "files_created": [
+    "app/api/approvals/_data.ts",
+    "app/api/approvals/route.ts",
+    "app/api/approvals/[request_id]/decision/route.ts",
+    "app/api/labels/route.ts",
+    "app/api/labels/[management_no]/route.ts",
+    "app/api/labels/[management_no]/print/route.ts",
+    "app/api/print/ledgers/route.ts",
+    "app/api/print/ledgers/[management_no]/route.ts",
+    "app/approvals/page.tsx",
+    "app/approvals/ApprovalsClient.tsx",
+    "app/labels/page.tsx",
+    "app/labels/LabelsClient.tsx",
+    "app/labels/Barcode.tsx",
+    "app/ledgers/page.tsx",
+    "app/ledgers/LedgersClient.tsx",
+    "app/print/_data.ts",
+    "app/print/PrintAction.tsx",
+    "app/print/labels/[management_no]/page.tsx",
+    "app/print/ledgers/[management_no]/page.tsx",
+    "harness/runs/builder-d3.json"
+  ],
+  "files_modified": [],
+  "clauses_covered": [
+    "URS-F-034",
+    "URS-F-035",
+    "URS-F-036",
+    "URS-F-037",
+    "URS-F-038",
+    "URS-F-039",
+    "URS-F-040",
+    "URS-F-041",
+    "URS-F-042",
+    "URS-F-043",
+    "URS-F-044",
+    "URS-F-045",
+    "URS-F-046",
+    "URS-F-047",
+    "URS-F-089",
+    "URS-F-090",
+    "URS-F-091",
+    "URS-F-092",
+    "URS-F-093",
+    "URS-F-094",
+    "URS-F-095",
+    "URS-F-096",
+    "URS-F-097",
+    "URS-F-098",
+    "URS-F-099",
+    "URS-F-100",
+    "URS-F-101",
+    "URS-F-102",
+    "URS-F-103",
+    "URS-F-110",
+    "URS-F-111",
+    "URS-F-112",
+    "URS-F-114",
+    "URS-F-115",
+    "URS-F-116",
+    "URS-F-117"
+  ],
+  "clauses_unresolved": [],
+  "shared_change_requests": [],
+  "checks_run": [
+    {
+      "command": "npx.cmd eslint app/approvals app/ledgers app/labels app/print app/api/approvals app/api/print app/api/labels",
+      "result": "pass"
+    },
+    {
+      "command": "npx.cmd tsc --noEmit",
+      "result": "pass"
+    },
+    {
+      "command": "npm.cmd run lint",
+      "result": "pass"
+    },
+    {
+      "command": "npm.cmd run build",
+      "result": "pass: all D3 pages and API routes are present in the Next.js route manifest"
+    },
+    {
+      "command": "PowerShell Code 128 pattern-table structure check",
+      "result": "pass: 107 patterns and valid module widths"
+    },
+    {
+      "command": "PowerShell D3 static evidence audit",
+      "result": "pass: approval electronic signature, adjustment/disposal locks, ledger print controls, official-label eligibility, and barcode evidence found"
+    }
+  ],
+  "blocker": null
+}

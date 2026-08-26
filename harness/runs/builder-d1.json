@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "role": "builder-d1",
+  "status": "complete",
+  "assignment": "PLAN.md D1 ownership with SPEC_A.md for URS-F-001 through URS-F-015 and URS-F-119 through URS-F-134",
+  "files_created": [
+    "app/admin/AdminClient.tsx",
+    "app/admin/page.tsx",
+    "app/api/admin/_shared.ts",
+    "app/api/admin/users/route.ts",
+    "app/api/admin/users/[id]/route.ts",
+    "app/api/admin/users/[id]/reset-password/route.ts",
+    "app/api/admin/users/[id]/unlock/route.ts",
+    "app/api/login/session/route.ts",
+    "app/api/master-data/_shared.ts",
+    "app/api/master-data/route.ts",
+    "app/api/master-data/items/route.ts",
+    "app/api/master-data/items/[id]/route.ts",
+    "app/api/master-data/locations/route.ts",
+    "app/api/master-data/locations/[id]/route.ts",
+    "app/api/master-data/manufacturers/route.ts",
+    "app/api/master-data/manufacturers/[id]/route.ts",
+    "app/api/master-data/msds/route.ts",
+    "app/api/master-data/msds/[id]/route.ts",
+    "app/api/master-data/receipt-options/route.ts",
+    "app/api/password/change/route.ts",
+    "app/master-data/MasterDataClient.tsx",
+    "app/master-data/page.tsx",
+    "app/password/PasswordForm.tsx",
+    "app/password/page.tsx"
+  ],
+  "files_modified": [
+    "app/api/login/route.ts",
+    "app/api/logout/route.ts",
+    "app/login/LoginForm.tsx",
+    "app/login/page.tsx"
+  ],
+  "clauses_covered": [
+    "URS-F-001",
+    "URS-F-002",
+    "URS-F-003",
+    "URS-F-004",
+    "URS-F-005",
+    "URS-F-006",
+    "URS-F-007",
+    "URS-F-008",
+    "URS-F-009",
+    "URS-F-010",
+    "URS-F-011",
+    "URS-F-012",
+    "URS-F-013",
+    "URS-F-014",
+    "URS-F-015",
+    "URS-F-119",
+    "URS-F-120",
+    "URS-F-121",
+    "URS-F-122",
+    "URS-F-123",
+    "URS-F-124",
+    "URS-F-125",
+    "URS-F-126",
+    "URS-F-127",
+    "URS-F-128",
+    "URS-F-129",
+    "URS-F-130",
+    "URS-F-131",
+    "URS-F-132",
+    "URS-F-133",
+    "URS-F-134"
+  ],
+  "clauses_unresolved": [],
+  "shared_change_requests": [],
+  "checks_run": [
+    {
+      "command": "npm.cmd exec eslint -- app/login app/admin app/password app/master-data app/api/login app/api/logout app/api/admin app/api/password app/api/master-data",
+      "result": "pass"
+    },
+    {
+      "command": "npm.cmd exec tsc -- --noEmit",
+      "result": "pass"
+    },
+    {
+      "command": "D1 route dynamic contract and no localStorage/sessionStorage/DELETE source scan",
+      "result": "pass"
+    },
+    {
+      "command": "npm.cmd run build",
+      "result": "pass"
+    }
+  ],
+  "blocker": null
+}

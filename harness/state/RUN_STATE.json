@@ -1,0 +1,17 @@
+{
+  "harness_version": "3.0.0",
+  "mode": "one_shot_build",
+  "phase": "final_verification",
+  "status": "complete_with_env_validation_required",
+  "last_completed_step": "STEP_4",
+  "next_action": "Human browser and deployment smoke on the deployed v1.0 candidate",
+  "environment": {
+    "env_file_present": true,
+    "sheets_smoke": "pass",
+    "browser_smoke": "not_run",
+    "deployment_smoke": "not_run",
+    "sheets_smoke_notes": "실제 Google Sheet에서 시드, TESTER 로그인과 비밀번호 변경, 입고 저장과 재조회, 동일 request_id 멱등 재호출, 임시저장 Lot 개봉 차단, 감사추적 조회와 삭제 차단을 확인하고 admin과 tester 초기 비밀번호를 1234로 복원함.",
+    "browser_smoke_notes": "실제 브라우저 UI와 5초 성능 측정은 실행하지 않음.",
+    "deployment_smoke_notes": "Vercel 배포는 릴리스 경계에 따라 실행하지 않음."
+  }
+}

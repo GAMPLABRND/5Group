@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "role": "analyzer-a",
+  "status": "complete",
+  "assignment": "Analyze URS Sections 2 and 6, master data, accounts, security and access requirements, environment seed accounts, and assigned functional clauses for the laboratory reagent and standard inventory system.",
+  "files_created": [
+    "SPEC_A.md"
+  ],
+  "files_modified": [],
+  "clauses_covered": [
+    "URS-E-001",
+    "URS-F-001",
+    "URS-F-010",
+    "URS-F-011",
+    "URS-F-012",
+    "URS-F-014",
+    "URS-F-016",
+    "URS-F-017",
+    "URS-F-018",
+    "URS-F-023",
+    "URS-F-024",
+    "URS-F-025",
+    "URS-F-051",
+    "URS-F-119",
+    "URS-F-120",
+    "URS-F-121",
+    "URS-F-122",
+    "URS-F-123",
+    "URS-F-125",
+    "URS-F-126",
+    "URS-F-127",
+    "URS-F-128",
+    "URS-F-129",
+    "URS-F-130",
+    "URS-F-131",
+    "URS-F-132",
+    "URS-F-133",
+    "URS-F-140",
+    "URS-N-002",
+    "URS-L-002"
+  ],
+  "clauses_unresolved": [],
+  "shared_change_requests": [],
+  "checks_run": [
+    {
+      "command": "Assigned analyzer-a inventory clause coverage scan against SPEC_A.md",
+      "result": "pass: all 30 clauses cited"
+    },
+    {
+      "command": "git diff --check -- SPEC_A.md",
+      "result": "pass"
+    }
+  ],
+  "blocker": null
+}

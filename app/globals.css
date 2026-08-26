@@ -7,27 +7,47 @@
   유틸리티 클래스로 쓴다. 값을 바꾸려면 design.md 를 먼저 고친다. 공유 파일이므로 오케스트레이터만 수정한다.
 */
 @theme {
-  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Noto Sans KR", sans-serif;
-
-  --color-primary: #0072CE;        /* 주 버튼, 링크, 활성 탭, 강조 */
-  --color-primary-dark: #163A5F;   /* 상단바, 제목, 네이비 배경 */
-  --color-primary-soft: #EAF5FF;   /* 안내 상자, 선택 항목 배경 */
-  --color-cyan: #00A6B2;           /* 보조 포인트, 아이콘 */
-  --color-muted: #F5F7FA;          /* 화면 바탕, 표 머리글 */
-  --color-line: #DDE3EA;           /* 테두리, 구분선 */
-  --color-ink: #1F2933;            /* 본문 글자 */
-  --color-ink-muted: #667085;      /* 설명, 메타 정보 */
-  --color-success: #12B76A;        /* 승인, 완료, 정상 */
-  --color-warning: #F79009;        /* 대기, 주의 */
-  --color-danger: #F04438;         /* 반려, 오류, 차단 */
-
+  --font-sans: "Pretendard", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-primary: #0A0A0A;
+  --color-primary-active: #1F1F1F;
+  --color-primary-disabled: #E5E5E5;
+  --color-primary-dark: #0A0A0A;
+  --color-primary-soft: #F5F0E0;
+  --color-canvas: #FFFAF0;
+  --color-surface-soft: #FAF5E8;
+  --color-surface-card: #F5F0E0;
+  --color-surface-strong: #EBE6D6;
+  --color-surface-dark: #0A1A1A;
+  --color-ink: #0A0A0A;
+  --color-body-strong: #1A1A1A;
+  --color-body: #3A3A3A;
+  --color-muted: #6A6A6A;
+  --color-muted-soft: #767676;
+  --color-ink-muted: #6A6A6A;
+  --color-hairline: #E5E5E5;
+  --color-hairline-soft: #F0F0F0;
+  --color-line: #E5E5E5;
+  --color-on-primary: #FFFFFF;
+  --color-brand-pink: #FF4D8B;
+  --color-brand-teal: #1A3A3A;
+  --color-brand-lavender: #B8A4ED;
+  --color-brand-peach: #FFB084;
+  --color-brand-ochre: #E8B94A;
+  --color-brand-mint: #A4D4C5;
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-danger: #DC2626;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-card: 16px;
-  --radius-input: 8px;
-  --radius-pill: 50px;
-
-  --shadow-card: 0 1px 3px rgba(31, 41, 51, 0.08), 0 2px 8px rgba(31, 41, 51, 0.04);
-  --shadow-card-hover: 0 4px 16px rgba(22, 58, 95, 0.08), 0 2px 4px rgba(22, 58, 95, 0.04);
-  --shadow-modal: 0 20px 40px rgba(22, 58, 95, 0.15);
+  --radius-input: 12px;
+  --radius-pill: 9999px;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-modal: 0 20px 40px rgba(10, 10, 10, 0.12);
 }
 
 /* 셀 정렬 유틸리티 (design.md 6.2 열별 정렬 규격). components/ui.tsx 의 Td 와 doc-table 이 함께 쓴다 */
@@ -51,7 +71,7 @@
 
 /* 바탕: 라이트 테마 고정 (다크 모드 미대응은 의도된 단순화) */
 body {
-  background: var(--color-muted);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-size: 15px;
   line-height: 1.6;
@@ -59,25 +79,19 @@ body {
 }
 
 h1, h2, h3, h4 {
-  color: var(--color-primary-dark);
-  font-weight: 700;
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
-/* 로그인 화면 배경: 네이비 방사 그라데이션 위에 흐르는 블롭 (design.md 7절) */
+/* 기존 로그인 호출부 호환용 평면 크림 배경. 움직이는 장식은 사용하지 않는다. */
 .aurora-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, #163A5F 0%, #0d1e33 100%);
+  background: var(--color-surface-soft);
   overflow: hidden;
   z-index: 0;
 }
-.aurora-bg .blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.45;
-  mix-blend-mode: screen;
-}
+.aurora-bg .blob { display: none; }
 .aurora-bg .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: #0072CE; animation: floatBlob1 25s ease-in-out infinite alternate; }
 .aurora-bg .blob-2 { bottom: -10%; right: -10%; width: 60vw; height: 60vw; background: #00A6B2; animation: floatBlob2 30s ease-in-out infinite alternate; }
 .aurora-bg .blob-3 { top: 40%; left: 50%; width: 45vw; height: 45vw; background: #1a4975; animation: floatBlob3 22s ease-in-out infinite alternate; }

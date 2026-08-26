@@ -1,135 +1,118 @@
-# GMP MVP 하네스 템플릿 v3, Codex 전용
+# CSV실습과정 5조 실험실 재고관리(시약, 표준품)
 
-KPBMA-EDU-001-URS를 기준으로 Next.js, TypeScript, Tailwind, Google Sheets, Vercel 기반 교육용 GMP MVP를 만드는 Codex 전용 템플릿입니다. `05 Harness-codex v2`의 앱, 디자인, FDS, CSV 실습 흐름을 보존하면서 Codex가 실제로 읽고 재개하고 검증할 수 있는 구조로 재설계하였습니다.
+본 애플리케이션은 KPBMA-EDU-001-URS를 기반으로 만든 교육용 실험실 재고관리 목업이다. 시약과 표준품 기준정보, Lot 입고와 승인, 개봉과 사용, 재고조정과 폐기, 창고 위치, 관리대장, 라벨, 알람과 감사추적을 Google Sheets에 보존한다.
 
-v3의 핵심 변화는 다음과 같습니다.
+본 시스템은 CSV 실습 교육을 위한 교육용 목업 시스템이다. 실제 GMP 운영 적합성이나 검증 완료를 의미하지 않으며 실데이터를 입력하지 않는다. [URS-C-002]
 
-- Codex가 자동으로 읽는 루트 `AGENTS.md`를 짧은 실행 계약으로 만들고 상세 절차를 `harness/` 플레이북으로 분리하였습니다.
-- 분석 3역할과 구현 4역할은 유지하되 사용 가능한 동시 슬롯에 맞춰 실행 웨이브를 조정합니다.
-- 7개 역할을 프로젝트 범위 `.codex/agents/*.toml` 사용자 정의 에이전트로 등록했습니다. `agent:prompt`는 이를 선택할 수 없는 클라이언트의 폴백입니다.
-- 실행 재현성을 위해 오케스트레이터와 Builder는 Sol/high, Analyzer는 Terra/xhigh로 고정했습니다. 이름 없는 보조 작업만 Terra/low를 사용하며 Luna는 사용하지 않습니다.
-- URS 전 조항을 `harness/state/URS_STATUS.json`으로 관리하고 조항별 파일, 화면 또는 API, 실행 증거가 없으면 완료로 판정하지 않습니다.
-- 중앙 상태와 파생 문서에 동일한 상태 지문을 사용하여 동기화되지 않은 IMPLEMENTED, 추적성, 증거, gaps 문서를 차단합니다.
-- 빌드 완료와 실제 Google Sheets 또는 배포 환경 검증을 분리하여 보고합니다.
-- 현재 Codex CLI에서 지원하지 않는 `--full-auto` 예시를 제거하였습니다.
+## 실행 환경
 
-기존 의도의 위치별 보존 결과는 [V3_REDESIGN.md](docs/V3_REDESIGN.md)에서 확인할 수 있습니다.
+- 인터넷에 연결된 교육용 PC와 최신 Chrome 등 현재 표준 브라우저를 사용한다. [URS-T-001, URS-E-001]
+- Node.js 22 이상과 npm을 사용한다.
+- Google Sheets API가 활성화된 Google Cloud 프로젝트, 편집 권한을 가진 서비스 계정, 교육용 Google Sheet가 필요하다.
+- 애플리케이션은 Google Sheets API를 서버에서 직접 사용한다. Apps Script는 현재 as-built 범위에 포함하지 않는다.
+- 정상 교육망에서 로그인, 재고 목록 조회, Lot 상세 이동은 5초 이내를 목표로 하며 실제 브라우저에서 별도로 측정한다. [URS-N-002]
 
-## 가장 쉬운 시작
+## 로컬 실행
 
-1. Codex 앱에서 이 폴더를 작업 폴더로 엽니다.
-2. 조별 URS `.docx`를 `docs/urs/`에 넣습니다.
-3. 다음 한 문장을 입력합니다.
+1. 의존성을 설치한다.
 
-   ```text
-   하네스 절차대로 URS MVP 빌드를 시작해.
+   ```powershell
+   npm.cmd install
    ```
 
-Codex는 루트 `AGENTS.md`를 자동으로 읽고 URS 변환, 조항 인벤토리, 분석, 설계, 구현, 하네스 감사, 빌드와 가능한 환경 스모크까지 진행합니다. 멀티에이전트를 사용할 수 없는 환경에서도 같은 7역할을 순차 수행합니다.
+2. `.env.example`을 참고하여 `.env.local`에 다음 3개 환경 변수를 설정한다. 값은 화면, 로그, 문서, 커밋에 남기지 않는다.
 
-프로젝트 설정은 `.codex/config.toml`과 `.codex/agents/*.toml`에 고정되어 있습니다. 교육 전날 해당 Codex 계정에서 `gpt-5.6-sol`, `gpt-5.6-terra`, Terra의 `xhigh` 추론 수준을 사용할 수 있는지 확인합니다. 모델 접근이 없으면 설정이 자동으로 다른 모델로 안전하게 대체된다고 가정하지 않습니다.
+   | 환경 변수 | 용도 |
+   |---|---|
+   | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Google Sheets 편집 서비스 계정 |
+   | `GOOGLE_PRIVATE_KEY` | 서비스 계정 개인키 |
+   | `GOOGLE_SHEET_ID` | 교육용 Google Sheet ID |
 
-현재 CLI에서 직접 열 때는 다음처럼 작업 폴더, sandbox, 승인 정책을 명시할 수 있습니다.
+3. 서비스 계정 이메일을 Google Sheet의 편집자로 공유한다.
+4. 개발 서버를 실행한다.
 
-```powershell
-codex -C . -s workspace-write -a never
-```
+   ```powershell
+   npm.cmd run dev
+   ```
 
-외부 Google Sheets 연결이 sandbox에서 막히면 위험한 우회 옵션을 사용하지 않고 환경 검증 대기로 기록합니다. 의존성은 교육 전날 설치해 둡니다.
+5. 브라우저에서 `/api/seed`를 한 번 호출한다. 시드 API는 누락된 탭과 교육용 모의 행만 추가하며 기존 행을 덮어쓰지 않는다.
+6. 로그인 화면에서 계정을 선택한다. 빠른 QA 모드에서는 모든 계정의 비밀번호 `1234`가 자동 입력되며 변경 없이 역할별 메인 화면으로 이동한다.
 
-## 시스템과 구현 기준
+## 교육용 계정
 
-하나의 하네스로 다음 3종을 만듭니다.
+URS에는 실제 계정 명단이 없으므로 역할별 모의 계정 한 개를 제공한다. 계정은 개인별로 사용하며 공유 계정으로 운영하지 않는다. [URS-E-001, URS 근거 없음, 기본값]
 
-- 장비사용기록서, 전자로그북
-- 세척밸리데이션 관리
-- 실험실 재고관리, 시약과 표준품
+| 계정 ID | 이름 | 역할 코드 | 역할명 | 주요 범위 |
+|---|---|---|---|---|
+| `admin` | 관리자 | `ADMIN` | 관리자 | 계정, 기준정보 관리와 전체 조회 |
+| `tester` | 사용자 | `TESTER` | 사용자 | 입고, 개봉, 사용, 조정과 폐기 요청 |
+| `approver` | 검토자 | `APPROVER` | 검토자 | 검토, 전자서명 승인과 반려 |
 
-시스템명, 업무 엔티티, 역할, 계정, 화면, 상태, 차단 규칙은 URS가 결정합니다. 구현 정본은 Section 2, Section 6, Section 7.1이며 Section 7.2부터 7.8은 보조 기준입니다.
+빠른 QA 모드에서는 모든 계정이 고정 비밀번호 `1234`와 `CURRENT` 상태를 사용한다. 최초 로그인 변경, 비밀번호 복잡성, 최근 5개 이력과 90일 만료는 비활성화된다. 비밀번호 변경 화면과 API도 사용할 수 없다. 이 설정은 URS-F-125부터 URS-F-129와 불일치하는 `URS 개정 대상`이며 정식 검증용 설정이 아니다. 비밀번호 값과 세션 ID는 조회, 감사추적, 출력과 내보내기에 포함하지 않는다. [URS-F-125부터 URS-F-134]
 
-고정 운영 원칙:
+## Google Sheet 탭
 
-- 첫 빌드 비밀번호는 모두 `1234`이며 배포 전에 변경합니다.
-- 로그인은 계정 선택, 아이디, 비밀번호 순서입니다.
-- 제목은 `CSV실습과정 [조번호]조 [시스템명]` 형식입니다.
-- 모든 7.1 조항이 구현 대상입니다.
-- AI는 push와 Vercel 배포를 하지 않습니다.
-- IOQ는 사람이 실제 배포 URL의 고정 `v1.0`을 시험합니다.
+모든 탭의 첫 열은 `id`이며 저장 시각은 ISO 문자열이다. 업무 기록과 감사추적은 물리 삭제하지 않는다.
 
-## 실행 모드
-
-| 모드 | 트리거 예시 | 결과 |
-|---|---|---|
-| 원샷 빌드 | `하네스 절차대로 URS MVP 빌드를 시작해.` | 앱, SPEC, PLAN, 조항 상태, 추적성, 증거, gaps |
-| QA 수정 | `수정 요청: 출고 화면에서 기한 경과품이 저장돼.` | 결함 재현, 최소 수정, 관련 조항과 CHANGELOG 갱신 |
-| FDS | `FDS를 작성해줘.` | as-built `docs/FDS.md`, 검증된 Word DOCX |
-| CSV 문서 | `IOQ 시나리오 초안을 만들어줘.` | DQ, IOQ, RTM 초안 지원 |
-| 릴리스 준비 | `커밋 준비해.` | 비밀 점검, 최종 게이트, build, 커밋과 태그 준비 |
-
-## 주요 명령
-
-```powershell
-npm.cmd install
-npm.cmd run harness:init
-npm.cmd run agent:prompt -- --role analyzer-a --assignment "담당 소절: 7.1.1, 7.1.4"
-npm.cmd run harness:sync
-npm.cmd run check:harness
-npm.cmd run test:harness
-npm.cmd run test:harness:gate
-npm.cmd run check:harness -- --final
-npm.cmd run check:sheets
-npm.cmd run check:commit
-npm.cmd run fds -- --sample
-npm.cmd run build
-npm.cmd run dev
-```
-
-`check:harness`는 URS가 없는 템플릿 상태에서는 구조와 의도 보존을 점검합니다. `--final`은 URS 상태, 7개 역할 완료 파일, SPEC, PLAN, 구현 파일, 조항별 증거와 파생 문서를 모두 확인합니다.
-
-`test:harness`는 URS ID 파서와 URS 변경 시 증거 초기화를 확인합니다. `test:harness:gate`는 누락 산출물과 오래된 파생 문서를 실제로 차단하고, 완전한 fixture만 `COMPLETE_WITH_ENV_VALIDATION_REQUIRED`로 통과시키는 end-to-end 자가시험입니다.
-
-## 폴더 구성
-
-| 경로 | 역할 |
+| 탭 | 주요 내용 |
 |---|---|
-| `AGENTS.md` | Codex가 자동으로 읽는 실행 계약과 불변 규칙 |
-| `.codex/config.toml`, `.codex/agents/` | 역할별 모델, 추론 강도, 동시 실행 설정과 7개 사용자 정의 역할 |
-| `harness/WORKFLOW.md` | 원샷, QA, FDS, 릴리스 상세 절차 |
-| `harness/ORCHESTRATION.md` | 슬롯 인식형 분석 3역할, 구현 4역할 실행 |
-| `harness/QUALITY_GATES.md` | 템플릿, 조항, 코드, 환경, 릴리스 게이트 |
-| `harness/OUTPUT_CONTRACTS.md` | 상태 JSON과 산출물 형식 |
-| `harness/state/` | URS 상태와 현재 단계 정본 |
-| `harness/runs/` | 역할별 완료 원장 |
-| `agents/` | analyzer-a/b/c, builder-d1/d2/d3/d4 역할 전문 |
-| `scripts/harness-init.mjs` | URS ID 인벤토리와 초기 상태 생성 |
-| `scripts/sync-harness-report.mjs` | IMPLEMENTED, 추적성, 증거, gaps 생성 |
-| `scripts/check-harness.mjs` | 의도 보존과 최종 완료 감사 |
-| `scripts/test-harness-parser.mjs` | URS ID 인벤토리, 표 정본 우선순위와 역할 배정 자가시험 |
-| `scripts/test-harness-gate.mjs` | 누락 상태의 fail-closed와 완전한 fixture의 최종 게이트 자가시험 |
-| `scripts/render-agent-prompt.mjs` | 사용자 정의 역할을 선택할 수 없을 때 쓰는 완전한 폴백 프롬프트 생성 |
-| `design.md`, `components/ui.tsx` | KPBMA CI 디자인과 표 overflow 안전망 |
-| `docs/FDS_*`, `scripts/build-fds.mjs` | as-built FDS 검증과 Word 생성 |
-| `docs/SETUP_강사용.md`, `docs/RUNBOOK_당일운영.md` | 조별 환경 준비와 교육 당일 운영 |
+| `USERS` | 사용자, 역할, 계정 상태와 비밀번호 정책 메타데이터 |
+| `PASSWORD_HISTORY` | 최근 정상 비밀번호 이력, 서버 전용 |
+| `SESSIONS` | httpOnly 쿠키와 연결된 서버 세션 상태 |
+| `TRAINING` | 역할과 기능 교육 이력 |
+| `ITEMS` | 품목 기준정보, 개봉수량 한도와 최소 재고 |
+| `MANUFACTURERS` | 제조사 기준정보 |
+| `LOCATIONS` | 창고, Rack, 열, 단 보관위치 기준정보 |
+| `MSDS` | MSDS 문서 URL 참조 |
+| `LOTS` | 입고기록과 현재 Lot 재고 투영 |
+| `APPROVALS` | 입고, 조정, 폐기 요청과 결정 이력 |
+| `ESIGNATURES` | 전자서명과 대상의 영구 연결 |
+| `OPENINGS` | Lot 개봉 이력 |
+| `USAGE` | 사용과 무효 이력 |
+| `ADJUSTMENTS` | 재고조정 요청과 결정 |
+| `DISPOSALS` | 폐기 요청과 결정 |
+| `LOCATION_MOVES` | 보관위치 이동 이력 |
+| `IDEMPOTENCY` | 동일 저장 재시도 중복 방지 |
+| `AUDIT` | 보안, 데이터 변경, 출력과 내보내기 감사추적 |
 
-## 조별 프로젝트 복제
+## 데이터 완전성과 보안
 
-템플릿 옆에 새 폴더를 만들 때 다음 명령을 사용합니다.
+- 브라우저는 Google Sheets를 직접 호출하지 않고 `/api/*`만 사용한다. [URS-T-002]
+- 업무 데이터를 `localStorage` 또는 `sessionStorage`에 저장하지 않는다. [URS-T-003]
+- 인증은 httpOnly 세션 쿠키를 사용하고 모든 페이지와 API에서 서버 역할을 다시 검사한다.
+- 계산, 판정, 상태 전이, 전자서명 비밀번호 확인과 자동 시각은 서버에서 다시 확인한다.
+- 변경성 API는 행위자, 행위, 대상, 전후 값, 사유와 시각을 감사추적에 추가한다. 감사추적은 수정과 삭제를 허용하지 않는다. [URS-F-141부터 URS-F-149]
+- 재시도 요청은 `request_id`와 `IDEMPOTENCY` 탭으로 중복을 줄인다. Google Sheets의 읽기, 확인, 쓰기는 데이터베이스 트랜잭션이나 고유 제약과 같지 않으므로 교육 환경에서 순차 재시도 시험을 수행한다. [URS-I-003, URS-C-001]
+- 저장 실패 시 성공으로 표시하지 않으며 입력값은 브라우저 메모리에만 유지하여 다시 시도한다. [URS-I-002]
+- Google 관리 서비스의 가용성, 백업, 재해복구, RPO와 RTO는 애플리케이션 통제 범위 밖이다. 교육용 Sheet의 공유, 보존과 복구 정책은 운영자가 별도로 관리한다. [URS-C-001]
 
-```powershell
-npm.cmd run new -- team01
-Set-Location ..\team01
-npm.cmd install
-Copy-Item .env.example .env.local
-```
+## 내보내기와 출력
 
-복제 스크립트는 `node_modules`, `.git`, `.env.local`, 조별 URS, 이전 상태, 역할 실행 원장, 생성된 추적성 문서를 복사하지 않습니다.
+- `/api/export/inventory`는 현재 재고를 Excel 호환 UTF-8 CSV로 저장한다.
+- `/api/export/usage_history`는 사용 이력을 Excel 호환 UTF-8 CSV로 저장한다.
+- `/api/export/ledger`는 관리대장 조회 결과를 Excel 호환 UTF-8 CSV로 저장한다.
+- `/api/audit/export`는 `ADMIN`과 `APPROVER`가 조회 조건이 적용된 감사추적 보고서를 저장할 때 사용한다.
 
-## 보안과 검증 경계
+모든 외부 파일에는 출력 일시, 출력자, 데이터 유형과 조회 조건 메타데이터가 포함된다. 서버는 내보내기 감사추적을 먼저 저장한 뒤 파일을 반환한다. 비밀번호, 비밀번호 이력, 세션 토큰과 서비스 계정 정보는 포함하지 않는다. [URS-F-113, URS-F-118, URS-F-147, URS-F-148]
 
-- `.env.local`, 서비스 계정 JSON, 개인키, 토큰을 커밋하지 않습니다.
-- 교육용 평문 비밀번호를 사용하므로 실데이터를 넣지 않습니다.
-- Google Sheets 저장과 동기화는 실제 seed, 로그인, 저장, 재조회, 감사추적 흐름으로 확인합니다.
-- 환경이 없으면 코드와 정적 증거를 완료한 뒤 `COMPLETE_WITH_ENV_VALIDATION_REQUIRED`로 구분합니다.
-- FDS DOCX의 구조 검증과 실제 Word 시각 검증을 같은 것으로 보고하지 않습니다.
+## Vercel 배포 준비
 
-자세한 첫 실행은 [CODEX_START_여기서.md](docs/CODEX_START_여기서.md)를 확인합니다.
+1. 사람이 승인된 저장소를 Vercel 프로젝트에 연결한다.
+2. Vercel 프로젝트 환경 변수에 Google Sheets 설정 3종을 등록한다. 값은 저장소에 커밋하지 않는다.
+3. Node.js 22 이상과 `npm.cmd run build` 성공을 확인한다.
+4. 사람이 배포한 뒤 `/api/seed`, 역할별 로그인, 저장, 재조회, 권한 차단, 내보내기와 감사추적을 실제 배포 URL에서 확인한다. 정식 검증 전에는 고정 비밀번호 QA 예외를 해제하거나 URS 개정을 승인한다.
+5. 고정 `v1.0`을 대상으로 사람이 IOQ를 수행한 뒤에만 환경 검증 결과를 기록한다.
+
+AI는 `git push`와 Vercel 배포를 실행하지 않는다.
+
+## 버전과 검증 상태
+
+| 항목 | 값 |
+|---|---|
+| 소스 버전 | `1.0.0` 구현 후보 |
+| 기준일 | `2026-08-25` |
+| 실제 배포 | 수행하지 않음 |
+| Google Sheets 스모크 | 실제 Sheet에서 시드, 고정 비밀번호 로그인, 입고 저장과 재조회, 멱등 재호출, 차단 규칙, 감사추적 조회와 삭제 차단 확인 완료 |
+| 브라우저 성능 측정 | 환경 연결 후 수행 필요 |
+
+구현 추적성은 `IMPLEMENTED.md`와 `docs/generated/URS_TRACEABILITY.md`에서 확인한다. 변경 영향과 시험 범위는 `CHANGELOG.md`에 기록한다. [URS-L-001, URS-L-003]

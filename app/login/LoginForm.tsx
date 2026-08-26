@@ -43,12 +43,12 @@ export default function LoginForm({ accounts }: { accounts: AccountOption[] }) {
         cache: "no-store",
         body: JSON.stringify({ user_id: userId.trim(), password }),
       });
-      const data: { error?: string } = await res.json().catch(() => ({}));
+      const data: { error?: string; redirect_to?: string } = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error ?? `로그인 실패 (HTTP ${res.status})`);
         return;
       }
-      router.push("/");
+      router.push(data.redirect_to ?? "/");
       router.refresh();
     } catch (err) {
       setError(`요청 실패: ${err instanceof Error ? err.message : String(err)}`);
@@ -80,7 +80,7 @@ export default function LoginForm({ accounts }: { accounts: AccountOption[] }) {
           placeholder="아이디 입력"
         />
       </Field>
-      <Field label="비밀번호" required hint={autofilled ? "초기 비밀번호가 자동 입력되었습니다. 배포 전에 비밀번호 변경 화면에서 바꿉니다." : undefined}>
+      <Field label="비밀번호" required hint={autofilled ? "빠른 QA용 고정 비밀번호 1234가 자동 입력되었습니다." : undefined}>
         <TextInput
           type="password"
           value={password}

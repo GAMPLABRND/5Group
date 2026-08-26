@@ -3,8 +3,9 @@
 // 사용법: node scripts/convert-urs.mjs   (Windows: npm.cmd run urs)
 //  - 표(URS No. / Requirement 등)를 GFM markdown 표로 보존한다.
 //  - 변환 후 파일별 URS 조항 ID(예: URS-F-001, URS-E-002) 탐지 개수를 출력한다.
-//  - KPBMA-EDU-001-URS 양식은 조항 ID가 표의 첫 열에 텍스트로 있어야 한다. Word 자동 번호는 변환되지 않는다.
+//  - 표의 첫 열에 Word 자동 번호로 저장된 URS-F-nnn은 OOXML 번호 정의에서 복원한다.
 
+import { createRequire } from "node:module";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -14,6 +15,59 @@ const OUT_DIR = path.join("docs", "urs");
 // URS-F-001, URS-E-002, ELB-FR-001, XYZ-001 형태를 모두 잡는다
 const CLAUSE_ID_RE = /\b[A-Z][A-Z0-9]{1,7}(?:-[A-Z0-9]{1,6})*-\d{2,4}\b/g;
 const BR = "\u0000BR\u0000"; // 태그 제거 단계에서 살아남기 위한 줄바꿈 플레이스홀더
+const require = createRequire(import.meta.url);
+
+function xmlAttr(block, element, attribute) {
+  const match = block.match(new RegExp(`<w:${element}\\b[^>]*\\bw:${attribute}="([^"]+)"`, "i"));
+  return match?.[1] ?? null;
+}
+
+// 일부 Word URS는 기능 조항 번호를 텍스트가 아닌 사용자 정의 자동 번호로 저장한다.
+// Mammoth는 내용이 없는 표 셀의 자동 번호를 생략하므로 OOXML 번호 정의에서 URS-F-nnn을 복원한다.
+async function recoverFunctionalAutoNumbers(docxPath) {
+  const unzip = require("mammoth/lib/unzip");
+  const zip = await unzip.openZip({ path: docxPath });
+  const [numberingXml, documentXml] = await Promise.all([
+    zip.read("word/numbering.xml", "utf8"),
+    zip.read("word/document.xml", "utf8"),
+  ]);
+  if (!numberingXml || !documentXml) return [];
+
+  const functionalAbstracts = new Map();
+  for (const match of numberingXml.matchAll(/<w:abstractNum\b[^>]*\bw:abstractNumId="(\d+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/gi)) {
+    const level = match[2].match(/<w:lvl\b[^>]*\bw:ilvl="0"[^>]*>([\s\S]*?)<\/w:lvl>/i)?.[1] ?? "";
+    const template = xmlAttr(level, "lvlText", "val");
+    if (!template || !/^URS-F-%1$/i.test(template)) continue;
+    functionalAbstracts.set(match[1], {
+      template,
+      start: Number(xmlAttr(level, "start", "val") ?? "1"),
+    });
+  }
+
+  const functionalNums = new Map();
+  for (const match of numberingXml.matchAll(/<w:num\b[^>]*\bw:numId="(\d+)"[^>]*>([\s\S]*?)<\/w:num>/gi)) {
+    const abstractId = xmlAttr(match[2], "abstractNumId", "val");
+    const definition = functionalAbstracts.get(abstractId);
+    if (definition) functionalNums.set(match[1], definition);
+  }
+
+  const counters = new Map();
+  const ids = [];
+  const patchedDocumentXml = documentXml.replace(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/gi, (paragraph) => {
+    const numberProperties = paragraph.match(/<w:numPr>([\s\S]*?)<\/w:numPr>/i)?.[1] ?? "";
+    const numId = xmlAttr(numberProperties, "numId", "val");
+    const definition = functionalNums.get(numId);
+    if (!definition) return paragraph;
+    const value = counters.get(numId) ?? definition.start;
+    const id = definition.template.replace("%1", String(value).padStart(3, "0"));
+    ids.push(id);
+    counters.set(numId, value + 1);
+    return paragraph.replace(/<\/w:p>$/i, `<w:r><w:t>${id}</w:t></w:r></w:p>`);
+  });
+  if (ids.length === 0) return { buffer: null, recoveredIds: ids };
+  zip.write("word/document.xml", patchedDocumentXml);
+  return { buffer: Buffer.from(await zip.toArrayBuffer()), recoveredIds: ids };
+}
 
 function decodeEntities(s) {
   return s
@@ -94,6 +148,15 @@ function htmlToMd(html) {
   return s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
+function normalizeOrphanFunctionalRequirements(md) {
+  return md
+    .replace(
+      /^\|\s*(URS-F-\d{2,4})\s*\|\s*\|\s*\n\n\|\s*\|\s*\n\|\s*---\s*\|\s*\n\n([^\n|#].*)$/gm,
+      "| $1 | $2 |"
+    )
+    .replace(/^-\s+(URS-F-\d{2,4})\s*\n([^\n|#-].*)$/gm, "$1 $2");
+}
+
 async function main() {
   const jobs = [];
   for (const dir of SRC_DIRS) {
@@ -113,10 +176,10 @@ async function main() {
   await mkdir(OUT_DIR, { recursive: true });
 
   for (const { dir, f } of jobs) {
-    const { value: html, messages } = await mammoth.convertToHtml({
-      path: path.join(dir, f),
-    });
-    const md = htmlToMd(html);
+    const docxPath = path.join(dir, f);
+    const { buffer, recoveredIds } = await recoverFunctionalAutoNumbers(docxPath);
+    const { value: html, messages } = await mammoth.convertToHtml(buffer ? { buffer } : { path: docxPath });
+    const md = normalizeOrphanFunctionalRequirements(htmlToMd(html));
     const outPath = path.join(OUT_DIR, `${path.basename(f, path.extname(f))}.md`);
     await writeFile(outPath, md, "utf8");
 
@@ -127,6 +190,7 @@ async function main() {
       `  - 조항 ID ${ids.length}개 탐지${ids.length ? ` (예: ${ids.slice(0, 5).join(", ")})` : ""}`
     );
     console.log(`  - markdown 표 ${tableCount}개, mammoth 경고 ${messages.length}건`);
+    if (recoveredIds.length > 0) console.log(`  - Word 자동 번호 기능 조항 ${recoveredIds.length}개 복원`);
     if (ids.length === 0) {
       console.log(
         "  (주의) 조항 ID가 탐지되지 않았습니다. URS 표의 첫 열에 조항 ID가 텍스트로 있는지(Word 자동 번호가 아닌지) 확인하세요."
